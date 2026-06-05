@@ -1,0 +1,73 @@
+spring:
+  application:
+    name: dingtalk-gateway
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/dingtalk_assistant?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: changeme
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: gateway-mysql
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 10000
+  sql:
+    init:
+      mode: never
+  redis:
+    database: 0
+    host: 127.0.0.1
+    port: 6379
+    client-type: jedis
+  rabbitmq:
+    host: 127.0.0.1
+    port: 5672
+    username: guest
+    password: guest
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 1
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+
+assistant:
+  mysql:
+    enabled: true
+    database: dingtalk_assistant
+    outbox-relay-interval-ms: 1000
+    outbox-relay-grace-ms: 500
+    outbox-relay-batch-size: 50
+    outbox-max-retries: 10
+  mq:
+    type: rabbitmq
+    inbound-stream-key: inbound.main
+    rabbit-exchange: dingtalk.inbound
+    rabbit-queue: dingtalk.inbound.main
+    rabbit-routing-key: inbound.main
+    rabbit-reply-queue: dingtalk.reply.outbound
+    rabbit-reply-routing-key: reply.outbound
+  redis:
+    key-prefix: dingtalk:assistant
+    idempotent-ttl-seconds: 86400
+    session-ttl-seconds: 604800
+    processing-ttl-seconds: 600
+
+dingtalk:
+  client-id: your-dingtalk-client-id
+  client-secret: your-dingtalk-client-secret
+  account-id: "default-bot"
+  # AI Card 流式回复时勿开：异步 ACK 可能晚于卡片正文，出现「请稍等」排在回复后面
+  async-mode: false
+  ack-text: "请稍等，正在处理中..."
+  emotion-enabled: true
+  queue-busy-ack-enabled: true
+
+logging:
+  level:
+    com.dingtalk.assistant: INFO

@@ -1,0 +1,23 @@
+# 本地 RabbitMQ：mvn spring-boot:run -Dspring-boot.run.profiles=rabbitmq
+# 或把本文件内容合并进 application.yml
+assistant:
+  mq:
+    type: rabbitmq
+    inbound-stream-key: inbound.main
+    rabbit-exchange: dingtalk.inbound
+    rabbit-queue: dingtalk.inbound.main
+    rabbit-routing-key: inbound.main
+
+spring:
+  rabbitmq:
+    host: 127.0.0.1
+    port: 5672
+    username: guest
+    password: guest
+    virtual-host: /
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 1
+        concurrency: 1
+        max-concurrency: 1

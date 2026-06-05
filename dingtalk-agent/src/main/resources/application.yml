@@ -1,0 +1,89 @@
+spring:
+  application:
+    name: dingtalk-agent
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/dingtalk_assistant?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: changeme
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: agent-mysql
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 10000
+  sql:
+    init:
+      mode: never
+  redis:
+    database: 0
+    host: 127.0.0.1
+    port: 6379
+    client-type: jedis
+  rabbitmq:
+    host: 127.0.0.1
+    port: 5672
+    username: guest
+    password: guest
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 1
+        concurrency: 1
+        max-concurrency: 1
+  ai:
+    openai:
+      api-key: your-llm-api-key
+      base-url: https://api.deepseek.com
+      chat:
+        model: deepseek-v4-flash
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+
+assistant:
+  mysql:
+    enabled: true
+    database: dingtalk_assistant
+    outbox-relay-interval-ms: 1000
+    outbox-relay-grace-ms: 500
+    outbox-relay-batch-size: 50
+    outbox-max-retries: 10
+  agent-layer-enabled: false
+  default-agent-id: main-orchestrator
+  mq:
+    type: rabbitmq
+    inbound-stream-key: inbound.main
+    rabbit-exchange: dingtalk.inbound
+    rabbit-queue: dingtalk.inbound.main
+    rabbit-routing-key: inbound.main
+    rabbit-reply-exchange: dingtalk.inbound
+    rabbit-reply-queue: dingtalk.reply.outbound
+    rabbit-reply-routing-key: reply.outbound
+  redis:
+    key-prefix: dingtalk:assistant
+    idempotent-ttl-seconds: 86400
+    session-ttl-seconds: 604800
+    processing-ttl-seconds: 600
+
+dingtalk:
+  client-id: your-dingtalk-client-id
+  client-secret: your-dingtalk-client-secret
+  account-id: "default-bot"
+  llm-enabled: true
+  emotion-enabled: true
+  ai-card-template-id: 02fcf2f4-5e02-4a85-b672-46d1f715543e.schema
+  todo-enabled: true
+  dws-cli-enabled: true
+  dws-cli-path: dws
+  dws-cli-timeout-seconds: 60
+
+logging:
+  level:
+    com.dingtalk.assistant: INFO
+    com.dingtalk.assistant.agent: INFO
+server:
+  port: 8081

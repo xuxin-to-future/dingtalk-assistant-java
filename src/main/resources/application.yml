@@ -1,0 +1,6 @@
+# 已拆分为多模块，请分别启动：
+#   mvn -pl dingtalk-gateway spring-boot:run
+#   mvn -pl dingtalk-agent spring-boot:run
+spring:
+  application:
+    name: dingtalk-assistant-deprecated

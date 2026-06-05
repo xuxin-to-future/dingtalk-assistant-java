@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: dingtalk-assistant-demo
+  rabbitmq:
+    enabled: false
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+
+assistant:
+  demo-mode: true
+  agent-layer-enabled: false
+  default-agent-id: main-orchestrator
+  mq:
+    type: memory
+
+dingtalk:
+  client-id: ding-demo-support
+  client-secret: demo-secret
+  account-id: demo-bot
+  llm-enabled: false
+  emotion-enabled: false
+  async-mode: false
+
+logging:
+  level:
+    com.dingtalk.assistant: DEBUG
